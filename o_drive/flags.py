@@ -1,5 +1,6 @@
 """Find likely reclaimable space using the indexed scan data."""
 
+import json
 import os
 
 from . import index
@@ -42,11 +43,36 @@ def flagged(conn, device, *, home) -> list[dict]:
     if not row:
         return []
     scan_id, started = row[0], row[3]
+    roots = [os.path.abspath(root) for root in json.loads(row[2])]
     home = os.path.abspath(home).rstrip("/") or "/"
     candidates = {}
+    special_folders = {
+        os.path.normpath(os.path.join(home, ".cache")),
+        os.path.normpath(os.path.join(home, ".local", "share", "Trash")),
+    }
+
+    def has_hidden_ancestor(path):
+        path = os.path.normpath(path)
+        def contains(root, child):
+            return child == root or child.startswith(root.rstrip("/") + "/")
+
+        if contains(home, path):
+            root = home
+        else:
+            containing = [r for r in roots if contains(r, path)]
+            if not containing:
+                return False
+            root = max(containing, key=len)
+        relative_parent = os.path.relpath(os.path.dirname(path), root)
+        return relative_parent != "." and any(
+            part.startswith(".") for part in relative_parent.split(os.sep)
+        )
 
     def add(path, reason):
-        candidates[os.path.normpath(path)] = reason
+        path = os.path.normpath(path)
+        if path not in special_folders and has_hidden_ancestor(path):
+            return
+        candidates[path] = reason
 
     add(os.path.join(home, ".cache"), "cache")
     add(os.path.join(home, ".local", "share", "Trash"), "trash")
