@@ -59,7 +59,7 @@ def _summary():
             print("No scan yet for this device. Run `o_drive scan` first.")
             return 1
         when = time.strftime("%Y-%m-%d %H:%M", time.localtime(scan["started_at"]))
-        print("Scan: %s (duration %s seconds)" % (when, scan["duration_seconds"]))
+        print("Scan: %s (duration %.1f s)" % (when, scan["duration_seconds"]))
         print("Files: %d" % scan["files"])
         print("Unreadable folders: %d" % scan["unreadable_dirs"])
         print("Disks:")
