@@ -18,6 +18,15 @@ LABELS = {
     "download": "Old downloads",
 }
 
+WHY = {
+    "cache": "Safe to remove: caches are rebuilt by the programs that use them, so the cost is slower first runs afterwards.",
+    "download": "These are installers and archives not changed for 30 days; check you do not need them, because removing them means downloading them again.",
+    "venv": "Safe to remove: virtual environments are recreated from the project's requirements, at the cost of reinstalling packages.",
+    "build": "Safe to remove: the next build makes it again, at the cost of rebuild time.",
+    "node_modules": "Safe to remove: it comes back with npm install, at the cost of a download and install.",
+    "trash": "Safe to remove: the trash holds files already deleted, but emptying it makes them unrecoverable.",
+}
+
 
 def _folder_total(conn, scan_id, folder):
     prefix = folder.rstrip("/") + "/"
@@ -133,6 +142,7 @@ def by_reason(items) -> list[dict]:
         result.append({
             "reason": reason,
             "label": LABELS.get(reason, reason),
+            "why": WHY.get(reason, ""),
             "bytes": sum(item["bytes"] for item in group),
             "count": len(group),
             "biggest": [{"path": item["path"], "bytes": item["bytes"]} for item in group[:5]],

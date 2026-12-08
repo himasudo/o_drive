@@ -74,6 +74,7 @@ def _summary():
         print("Flagged space by reason:")
         for group in groups:
             print("  %s: %s" % (group["label"], format_size(group["bytes"])))
+            print("    %s" % group["why"])
             for item in group["biggest"]:
                 print("    %s  %s" % (format_size(item["bytes"]), item["path"]))
         print("Total flagged: %s" % format_size(sum(item["bytes"] for item in items)))
