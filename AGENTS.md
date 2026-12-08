@@ -20,6 +20,7 @@ python3 -m unittest discover -s tests
 ```
 
 - `unittest` only. Every change comes with tests.
+- Under Loopn, the agent that writes the code leaves `tests/` alone: a second agent writes each task's acceptance tests before the code exists, and Loopn adds them to the pull request. So keep code easy to test from outside: functions take the folder to scan, the program path and the clock as arguments.
 - Tests build their own folder trees in a temporary directory, never scan the real home folder, and never reach a real device, account or the network.
 - `adb` and `rclone` are replaced by executable fake scripts in `tests/fakes/`, put first on `PATH` or passed as the program path.
 - The suite runs in under a minute.
