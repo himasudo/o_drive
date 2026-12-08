@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "o_drive"
+version = "0.1.0"
+description = "See and free up space across your laptop, Android devices and Google Drive accounts"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+o_drive = "o_drive.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["o_drive*"]
+
+[tool.setuptools.package-data]
+o_drive = ["web/*"]

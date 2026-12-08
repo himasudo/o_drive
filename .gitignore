@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+.venv/
+build/
+dist/
+# Loopn's configuration and its working folder
+loopn.toml
+.loopn/
