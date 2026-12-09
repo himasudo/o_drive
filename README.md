@@ -25,6 +25,12 @@ Storage is spread thin: the phone is full while the tablet has room, the same ph
 - Python 3.11 or newer, on Linux
 - `adb` for phones and tablets, `rclone` for Google Drive: `sudo apt install adb rclone`
 
+## Usage
+
+- `o_drive scan [PATH ...]` scans the given folders (default: your home folder) into the local index.
+- `o_drive summary` prints the latest scan and what could be freed.
+- `o_drive serve [--port N]` serves the page on `127.0.0.1` (default port 8765). Open the printed address in your browser; it includes the access token.
+
 ## Development
 
 ```bash
