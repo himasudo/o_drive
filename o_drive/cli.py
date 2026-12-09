@@ -14,7 +14,30 @@ def parser():
     sc = sub.add_parser("scan", help="scan folders into the index")
     sc.add_argument("paths", nargs="*", help="folders to scan (default: home folder)")
     sub.add_parser("summary", help="show the latest scan and what could be freed")
+    sv = sub.add_parser("serve", help="show the page in your browser")
+    sv.add_argument("--port", type=int, default=8765, help="port to listen on (default 8765)")
     return top
+
+
+def _serve(port):
+    from . import index, server as server_mod
+
+    try:
+        srv = server_mod.make_server(
+            index.default_index_path(), home=os.path.expanduser("~"),
+            scan_paths=[os.path.expanduser("~")], device=socket.gethostname(), port=port)
+    except OSError as e:
+        print("Error: cannot listen on port %d (%s). Try another port with --port, for example --port %d."
+              % (port, e, port + 1))
+        return 1
+    try:
+        print("Open http://127.0.0.1:%d/?token=%s" % (srv.server_address[1], srv.token), flush=True)
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+    return 0
 
 
 def _scan(paths):
@@ -88,6 +111,8 @@ def main(argv=None):
     args = top.parse_args(argv)
     if args.command == "scan":
         return _scan(args.paths)
+    if args.command == "serve":
+        return _serve(args.port)
     if args.command == "summary":
         return _summary()
     top.print_help()
