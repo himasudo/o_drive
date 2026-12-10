@@ -23,6 +23,12 @@ CREATE TABLE IF NOT EXISTS files (
     mtime REAL NOT NULL,
     PRIMARY KEY (scan_id, path)
 ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS file_space (
+    scan_id INTEGER NOT NULL,
+    path TEXT NOT NULL,
+    disk_bytes INTEGER NOT NULL,
+    PRIMARY KEY (scan_id, path)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS disks (
     scan_id INTEGER NOT NULL,
     mount TEXT NOT NULL,
@@ -50,7 +56,9 @@ def open_index(path):
         os.fchmod(fd, 0o600)
     finally:
         os.close(fd)
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, timeout=5)
+    # WAL lets readers work while a scan writes; it is stored in the file.
+    conn.execute("PRAGMA journal_mode=WAL").fetchone()
     conn.executescript(SCHEMA)
     return conn
 
